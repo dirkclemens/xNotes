@@ -94,12 +94,15 @@ nonisolated struct SyncCollection<Payload: Codable & Equatable & Sendable>: Coda
     /// Brings the records up to date with the items as they are on this Mac now.
     /// Items whose `isExpired` returns true were removed by auto-delete: their deletion
     /// keeps the old timestamp, so a newer edit from another Mac brings them back.
+    /// `lastChanged` dates items seen for the first time (e.g. when sync is turned on),
+    /// so the version that was really edited last wins over the other Mac's.
     /// Returns true if anything changed.
     @discardableResult
     mutating func recordLocalState(
         _ items: [(id: UUID, payload: Payload)],
         device: String,
         now: Date = Date(),
+        lastChanged: (Payload) -> Date? = { _ in nil },
         isExpired: (Payload) -> Bool = { _ in false }
     ) -> Bool {
         var changed = false
@@ -107,7 +110,9 @@ nonisolated struct SyncCollection<Payload: Codable & Equatable & Sendable>: Coda
         for item in items {
             present.insert(item.id)
             if let record = records[item.id], record.payload == item.payload { continue }
-            records[item.id] = edited(records[item.id], id: item.id, payload: item.payload, device: device, now: now)
+            let firstSeen = records[item.id] == nil
+            let date = firstSeen ? min(now, lastChanged(item.payload) ?? now) : now
+            records[item.id] = edited(records[item.id], id: item.id, payload: item.payload, device: device, now: date)
             changed = true
         }
         for (id, record) in records where !present.contains(id) {
@@ -129,13 +134,15 @@ nonisolated struct SyncCollection<Payload: Codable & Equatable & Sendable>: Coda
     }
 
     /// Takes over everything the other Mac changed more recently. Items this Mac changed
-    /// in the meantime as well are returned as conflicts (the newer version wins).
+    /// in the meantime as well are returned as conflicts (the newer version wins) if
+    /// `isConflict(local, remote)` says the replaced version is worth keeping.
     /// `duplicateKey` removes items another Mac created with the same content as an
     /// existing one (e.g. the same expansion set up on both Macs before syncing).
     mutating func merge(
         _ remote: SyncCollection<Payload>,
         device: String,
         now: Date = Date(),
+        isConflict: (Payload, Payload?) -> Bool = { $0 != $1 },
         duplicateKey: ((Payload) -> String?)? = nil
     ) -> (changed: Bool, conflicts: [Conflict]) {
         var changed = false
@@ -156,7 +163,7 @@ nonisolated struct SyncCollection<Payload: Codable & Equatable & Sendable>: Coda
             guard newer || tieDeletion else { continue }
             if newer,
                let local = ours.payload,
-               local != theirs.payload,
+               isConflict(local, theirs.payload),
                ours.modifiedBy == device,
                ours.modifiedAt > (theirs.baseModifiedAt ?? .distantPast) {
                 conflicts.append(Conflict(id: id, localPayload: local))

@@ -192,7 +192,12 @@ final class CloudSyncManager: ObservableObject {
         var expansionsChanged = false
         var noteConflicts: [(note: SyncedNote, from: String)] = []
         for remote in remotes where remote.deviceId != deviceId {
-            let notes = state.notes.merge(remote.notes, device: deviceId, duplicateKey: Self.noteDuplicateKey)
+            let notes = state.notes.merge(
+                remote.notes,
+                device: deviceId,
+                isConflict: Self.isNoteConflict,
+                duplicateKey: Self.noteDuplicateKey
+            )
             notesChanged = notesChanged || notes.changed
             noteConflicts += notes.conflicts.map { (note: $0.localPayload, from: remote.deviceName) }
             let expansions = state.expansions.merge(remote.expansions, device: deviceId, duplicateKey: Self.expansionDuplicateKey)
@@ -251,9 +256,12 @@ final class CloudSyncManager: ObservableObject {
                 ))
             }
         let autoDeleteCutoff = autoDeleteCutoff(for: notesManager)
-        state.notes.recordLocalState(notes, device: deviceId) { note in
-            !note.isLocked && note.lastEditedAt < autoDeleteCutoff
-        }
+        state.notes.recordLocalState(
+            notes,
+            device: deviceId,
+            lastChanged: { $0.lastEditedAt },
+            isExpired: { !$0.isLocked && $0.lastEditedAt < autoDeleteCutoff }
+        )
         let rules = TextExpansionStore.shared.rules.map { rule in
             (id: rule.id, payload: SyncedExpansion(
                 trigger: rule.trigger,
@@ -332,6 +340,13 @@ final class CloudSyncManager: ObservableObject {
     }
 
     // MARK: - Duplicates
+
+    /// Only a different text is worth a conflict copy; title, color and lock simply
+    /// follow the newer version.
+    private static func isNoteConflict(_ local: SyncedNote, _ remote: SyncedNote?) -> Bool {
+        guard !local.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        return local.content != remote?.content
+    }
 
     private static func noteDuplicateKey(_ note: SyncedNote) -> String? {
         // Empty notes are left alone: a new, still empty note mustn't vanish.
