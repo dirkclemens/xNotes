@@ -51,6 +51,7 @@ class NotesManager: ObservableObject {
         trackLastActiveApp()
         if !DemoMode.isEnabled {
             startClipboardMonitor()
+            CloudSyncManager.shared.attach(notesManager: self)
         }
     }
     
@@ -181,6 +182,68 @@ class NotesManager: ObservableObject {
     private func saveTabs() {
         tabsStore.save(tabs)
         removeUnusedRichText()
+        CloudSyncManager.shared.localDataDidChange()
+    }
+
+    /// Takes over the note tabs as synced from another Mac (in the synced order).
+    /// Existing tabs are updated in place, so an open editor keeps showing its tab.
+    func applySyncedNotes(_ notes: [(id: UUID, payload: SyncedNote)]) {
+        let existing = Dictionary(
+            tabs.filter { $0.kind == .note }.map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let noteTabs = notes.map { id, note -> NoteTab in
+            guard let tab = existing[id] else {
+                return NoteTab(
+                    id: id,
+                    content: note.content,
+                    color: note.color,
+                    title: note.title,
+                    isLocked: note.isLocked,
+                    kind: .note,
+                    lastEditedAt: note.lastEditedAt
+                )
+            }
+            if tab.content != note.content { tab.content = note.content }
+            if tab.color != note.color { tab.color = note.color }
+            if tab.title != note.title { tab.title = note.title }
+            if tab.isLocked != note.isLocked { tab.isLocked = note.isLocked }
+            if tab.lastEditedAt != note.lastEditedAt { tab.lastEditedAt = note.lastEditedAt }
+            return tab
+        }
+        let newTabs = tabs.filter { $0.kind == .clipboard } + noteTabs + tabs.filter { $0.kind == .expansions }
+        if newTabs.map(\.id) != tabs.map(\.id) {
+            tabs = newTabs
+        }
+        // A note the other Mac keeps longer (different auto-delete setting) is removed here.
+        pruneExpiredTabs(persist: false)
+        if let selected = selectedTabId, !tabs.contains(where: { $0.id == selected }) {
+            selectedTabId = tabs.first?.id
+        }
+        saveTabs()
+    }
+
+    /// Keeps this Mac's version of a note that was changed on another Mac at the same time.
+    func addConflictCopy(of note: SyncedNote, thisMac: String, otherMac: String) {
+        let name = note.title.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            ?? note.content.components(separatedBy: .newlines)
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .first { !$0.isEmpty }
+            ?? "Note"
+        let tab = NoteTab(
+            content: note.content,
+            color: note.color,
+            title: "\(name) (\(thisMac) version, conflicted with \(otherMac))",
+            isLocked: note.isLocked,
+            kind: .note,
+            lastEditedAt: Date()
+        )
+        if let index = tabs.firstIndex(where: { $0.kind == .expansions }) {
+            tabs.insert(tab, at: index)
+        } else {
+            tabs.append(tab)
+        }
+        saveTabs()
     }
 
     /// Deletes formatted versions and images of clipboard entries that no longer exist.

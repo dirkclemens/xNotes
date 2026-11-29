@@ -56,5 +56,12 @@ final class TextExpansionStore: ObservableObject {
         guard !DemoMode.isEnabled else { return }
         guard let data = try? JSONEncoder().encode(rules) else { return }
         UserDefaults.standard.set(data, forKey: storageKey)
+        CloudSyncManager.shared.localDataDidChange()
+    }
+
+    /// Takes over the rules as synced from another Mac.
+    func applySyncedRules(_ synced: [TextExpansionRule]) {
+        guard synced != rules else { return }
+        rules = synced
     }
 }
