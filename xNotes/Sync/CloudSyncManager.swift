@@ -48,6 +48,14 @@ final class CloudSyncManager: ObservableObject {
     /// Set while remote changes are written into the app, so they aren't taken for local edits.
     private var isApplying = false
     private var hasRecordedSinceLaunch = false
+    /// Settings are recorded only after this Mac first adopted the other Macs'
+    /// settings (if there were any), so turning sync on doesn't overwrite them.
+    private static let settingsJoinedKey = "iCloudSyncSettingsJoined"
+    private var settingsJoined: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.settingsJoinedKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.settingsJoinedKey) }
+    }
+    private var defaultsObserver: NSObjectProtocol?
     private let ioQueue = DispatchQueue(label: "xNotes.CloudSync.io", qos: .utility)
 
     let deviceId: String = CloudSyncManager.makeDeviceId()
@@ -62,6 +70,13 @@ final class CloudSyncManager: ObservableObject {
         }
         state.deviceId = deviceId
         state.deviceName = deviceName
+        defaultsObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.localDataDidChange() }
+        }
     }
 
     // MARK: - Settings
@@ -187,9 +202,17 @@ final class CloudSyncManager: ObservableObject {
 
         // Edits made while the files were read count as local changes before merging.
         recordLocalState()
+        if !settingsJoined {
+            settingsJoined = true
+            // Nothing to adopt: this Mac's settings are the first ones.
+            if !remotes.contains(where: { !($0.settings?.liveItems.isEmpty ?? true) }) {
+                recordLocalState()
+            }
+        }
 
         var notesChanged = false
         var expansionsChanged = false
+        var settingsChanged = false
         var noteConflicts: [(note: SyncedNote, from: String)] = []
         for remote in remotes where remote.deviceId != deviceId {
             let notes = state.notes.merge(
@@ -202,12 +225,24 @@ final class CloudSyncManager: ObservableObject {
             noteConflicts += notes.conflicts.map { (note: $0.localPayload, from: remote.deviceName) }
             let expansions = state.expansions.merge(remote.expansions, device: deviceId, duplicateKey: Self.expansionDuplicateKey)
             expansionsChanged = expansionsChanged || expansions.changed
+            if let remoteSettings = remote.settings {
+                var settings = state.settings ?? SyncCollection()
+                let merged = settings.merge(remoteSettings, device: deviceId, isConflict: { _, _ in false })
+                state.settings = settings
+                settingsChanged = settingsChanged || merged.changed
+            }
         }
         state.notes.pruneTombstones(olderThan: tombstoneLifetime)
         state.expansions.pruneTombstones(olderThan: tombstoneLifetime)
+        state.settings?.pruneTombstones(olderThan: tombstoneLifetime)
 
-        if notesChanged || expansionsChanged || !noteConflicts.isEmpty {
-            apply(notes: notesChanged || !noteConflicts.isEmpty, expansions: expansionsChanged, conflicts: noteConflicts)
+        if notesChanged || expansionsChanged || settingsChanged || !noteConflicts.isEmpty {
+            apply(
+                notes: notesChanged || !noteConflicts.isEmpty,
+                expansions: expansionsChanged,
+                settings: settingsChanged,
+                conflicts: noteConflicts
+            )
         }
         persist(waitUntilWritten: false)
         status = .synced(Date(), otherMacs: remotes.count)
@@ -215,7 +250,7 @@ final class CloudSyncManager: ObservableObject {
 
     /// Writes the merged state into the app. Conflicting local versions of a note
     /// are kept as a separate note.
-    private func apply(notes: Bool, expansions: Bool, conflicts: [(note: SyncedNote, from: String)]) {
+    private func apply(notes: Bool, expansions: Bool, settings: Bool, conflicts: [(note: SyncedNote, from: String)]) {
         isApplying = true
         defer { isApplying = false }
         if notes {
@@ -233,6 +268,9 @@ final class CloudSyncManager: ObservableObject {
                     isEnabled: payload.isEnabled
                 )
             })
+        }
+        if settings, let synced = state.settings {
+            SettingsSync.apply(synced.liveItems)
         }
         // Conflict copies are new local notes.
         recordLocalState()
@@ -270,6 +308,11 @@ final class CloudSyncManager: ObservableObject {
             ))
         }
         state.expansions.recordLocalState(rules, device: deviceId)
+        if settingsJoined {
+            var settings = state.settings ?? SyncCollection()
+            settings.recordLocalState(SettingsSync.localItems(keeping: settings.liveItems), device: deviceId)
+            state.settings = settings
+        }
     }
 
     private func autoDeleteCutoff(for notesManager: NotesManager) -> Date {

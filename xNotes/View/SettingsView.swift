@@ -310,7 +310,7 @@ struct SettingsView: View {
 
     private var syncSection: some View {
         Section("Sync") {
-            Toggle("Sync notes and text expansions", isOn: $syncEnabled)
+            Toggle("Sync notes, text expansions and settings", isOn: $syncEnabled)
                 .onChange(of: syncEnabled) { _, _ in
                     cloudSync.settingsDidChange()
                 }
@@ -345,7 +345,7 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
-            Text("Turn this on on every Mac. Each Mac keeps its own file in the folder; the clipboard history stays local. If a note was changed on two Macs at the same time, both versions are kept.")
+            Text("Turn this on on every Mac. Each Mac keeps its own file in the folder. The clipboard history, hotkey, Dock icon and window position stay local. If a note was changed on two Macs at the same time, both versions are kept.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

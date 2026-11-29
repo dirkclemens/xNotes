@@ -241,4 +241,6 @@ nonisolated struct SyncDeviceFile: Codable, Sendable {
     var updatedAt: Date
     var notes = SyncCollection<SyncedNote>()
     var expansions = SyncCollection<SyncedExpansion>()
+    /// Added later; nil in files of older versions.
+    var settings: SyncCollection<SyncedSetting>?
 }
