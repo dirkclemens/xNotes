@@ -22,6 +22,7 @@ xNotes is a lightweight macOS menu bar notes app that keeps notes in colour-code
 - Text expansion rules and quick inserts
 - Search across tab titles, note content and clipboard history
 - Export notes to text and backup export/import (JSON) in Settings, file names dated YYYYMMDD
+- Sync notes and text expansions between your Macs via iCloud Drive (or any other synced folder)
 - Menu bar right-click menu with the latest clipboard entries (count configurable)
 - Editor font, size, theme and line number settings
 - Light and dark mode
@@ -112,6 +113,13 @@ In Settings ▸ Export & Backup:
 - Export all notes as text (to the Desktop or a location of your choice)
 - Export full app state (tabs + clipboard) as JSON
 - Import JSON backup to restore
+
+### Sync between Macs
+Settings ▸ Sync ▸ "Sync notes and text expansions" (turn it on on every Mac):
+- Uses the folder `iCloud Drive/xNotes` by default; "Choose…" picks any other folder that is synced between your Macs (use the same one everywhere)
+- Note tabs (content, title, color, lock, order) and text expansion rules are synced; the clipboard history and settings stay local
+- Each Mac writes its own file `<device id>.json` into the folder and reads the others', so iCloud never sees conflicting writes. The newer change wins; if a note was edited on two Macs at the same time, the replaced version is kept as an extra note marked "conflicted with …"
+- Works with plain iCloud Drive files, no iCloud entitlement needed (ad-hoc signed builds sync too)
 
 ### Permissions
 - Pasting into other apps requires Accessibility permission for xNotes.

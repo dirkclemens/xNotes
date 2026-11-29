@@ -45,6 +45,9 @@ struct SettingsView: View {
     @AppStorage(NotesManager.clipboardSaveImagesKey) private var clipboardSaveImages: Bool = true
     @AppStorage(NotesManager.clipboardSaveSensitiveKey) private var clipboardSaveSensitive: Bool = false
     @AppStorage(NotesManager.clipboardCleanLinksKey) private var clipboardCleanLinks: Bool = true
+    @AppStorage(CloudSyncManager.enabledKey) private var syncEnabled = false
+    @AppStorage(CloudSyncManager.folderPathKey) private var syncFolderPath = ""
+    @ObservedObject private var cloudSync = CloudSyncManager.shared
     @AppStorage(AppDelegate.statusMenuClipboardCountKey) private var statusMenuClipboardCount: Int = AppDelegate.statusMenuClipboardCountDefault
 
     @ViewBuilder
@@ -241,10 +244,12 @@ struct SettingsView: View {
                         importTextExpansions()
                     }
                 }
-                Text("Expansions are stored locally and applied system-wide.")
+                Text("Expansions are applied system-wide. Turn on Sync below to share them between your Macs.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            syncSection
 
             Section("Export & Backup") {
                 LabeledContent("Notes as Text") {
@@ -300,6 +305,91 @@ struct SettingsView: View {
             } else {
                 AppDelegate.sharedTextExpansionEngine?.stop()
             }
+        }
+    }
+
+    private var syncSection: some View {
+        Section("Sync") {
+            Toggle("Sync notes and text expansions", isOn: $syncEnabled)
+                .onChange(of: syncEnabled) { _, _ in
+                    cloudSync.settingsDidChange()
+                }
+            LabeledContent("Folder") {
+                HStack {
+                    Text(syncFolderDisplayName)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(cloudSync.folderURL.path)
+                    Button("Choose…") {
+                        chooseSyncFolder()
+                    }
+                    if !syncFolderPath.isEmpty {
+                        Button("Use iCloud Drive") {
+                            syncFolderPath = ""
+                            cloudSync.settingsDidChange()
+                        }
+                    }
+                }
+            }
+            HStack {
+                syncStatusText
+                    .font(.caption)
+                Spacer()
+                Button("Sync Now") {
+                    cloudSync.syncNow()
+                }
+                .disabled(!syncEnabled)
+            }
+            if syncFolderPath.isEmpty && !CloudSyncManager.isICloudDriveAvailable {
+                Label("iCloud Drive is turned off. Turn it on in System Settings › Apple Account › iCloud, or choose another synced folder.", systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+            Text("Turn this on on every Mac. Each Mac keeps its own file in the folder; the clipboard history stays local. If a note was changed on two Macs at the same time, both versions are kept.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var syncFolderDisplayName: String {
+        if syncFolderPath.isEmpty {
+            return "iCloud Drive › xNotes"
+        }
+        return (syncFolderPath as NSString).abbreviatingWithTildeInPath
+    }
+
+    @ViewBuilder
+    private var syncStatusText: some View {
+        switch cloudSync.status {
+        case .off:
+            Text("Sync is off.")
+                .foregroundStyle(.secondary)
+        case .syncing:
+            Text("Syncing…")
+                .foregroundStyle(.secondary)
+        case .synced(let date, let otherMacs):
+            let macs = otherMacs == 1 ? "1 other Mac" : "\(otherMacs) other Macs"
+            Text("Last synced \(date.formatted(date: .omitted, time: .standard)) with \(macs).")
+                .foregroundStyle(.secondary)
+        case .failed(let message):
+            Text(message)
+                .foregroundStyle(.red)
+        }
+    }
+
+    private func chooseSyncFolder() {
+        let panel = NSOpenPanel()
+        panel.title = "Choose Sync Folder"
+        panel.message = "Choose a folder that is synced between your Macs. Use the same folder on every Mac."
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = CloudSyncManager.isICloudDriveAvailable ? CloudSyncManager.iCloudDriveURL : nil
+        panel.begin { result in
+            guard result == .OK, let url = panel.url else { return }
+            syncFolderPath = url.path == CloudSyncManager.defaultFolderURL.path ? "" : url.path
+            cloudSync.settingsDidChange()
         }
     }
 

@@ -120,6 +120,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         MainActor.assumeIsolated {
             notesManager.flushPendingSave()
+            CloudSyncManager.shared.flush()
         }
     }
 
