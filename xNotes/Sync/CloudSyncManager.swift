@@ -113,7 +113,7 @@ final class CloudSyncManager: ObservableObject {
         // iCloud delivers changes as files appearing in the folder; the timer covers
         // anything the folder watcher misses (e.g. while iCloud Drive was offline).
         timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.syncNow() }
+            MainActor.assumeIsolated { self?.syncNow() }
         }
         syncNow()
     }
@@ -303,7 +303,8 @@ final class CloudSyncManager: ObservableObject {
         lastWrittenData = fingerprint
         let stateURL = stateURL
         let remoteURL = folderURL.appendingPathComponent(fileName(for: deviceId))
-        let work = {
+        // Runs on the I/O queue, so it must not inherit the main actor's isolation.
+        let work: @Sendable () -> Void = {
             Self.writeLocal(data, to: stateURL)
             Self.writeCoordinated(data, to: remoteURL)
         }
