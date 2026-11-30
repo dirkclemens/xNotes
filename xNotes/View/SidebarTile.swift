@@ -58,7 +58,7 @@ struct SidebarTile: View {
         .help(tooltip)
         .accessibilityLabel(title)
         .contextMenu {
-            Button(tab.isLocked ? "Unlock Tab" : "Lock Tab", action: onToggleLock)
+            Button(tab.isLocked ? String(localized: "Unlock Tab") : String(localized: "Lock Tab"), action: onToggleLock)
             Divider()
             Button("Delete Tab…") { onClose?() }
                 .disabled(onClose == nil)
@@ -102,17 +102,17 @@ struct SidebarTile: View {
     private var tooltip: String {
         guard tab.kind == .note else { return title }
         guard let deadline = autoDeleteDeadline else {
-            return "\(title)\nLocked – never deleted automatically"
+            return title + "\n" + String(localized: "Locked – never deleted automatically")
         }
         let now = Date()
         var lines = [title]
         if deadline > now {
-            lines.append("Deleted automatically \(AutoDeleteFormat.relative(deadline, now: now))")
-            lines.append("(\(AutoDeleteFormat.absolute(deadline)), unless edited or locked)")
+            lines.append(String(localized: "Deleted automatically \(AutoDeleteFormat.relative(deadline, now: now))"))
+            lines.append(String(localized: "(\(AutoDeleteFormat.absolute(deadline)), unless edited or locked)"))
         } else {
-            lines.append("Will be deleted automatically any moment – edit or lock it to keep it")
+            lines.append(String(localized: "Will be deleted automatically any moment – edit or lock it to keep it"))
         }
-        lines.append("The gray border turns towards the deletion (\(autoDeleteDays)-day period)")
+        lines.append(String(localized: "The gray border turns towards the deletion (\(autoDeleteDays)-day period)"))
         return lines.joined(separator: "\n")
     }
 

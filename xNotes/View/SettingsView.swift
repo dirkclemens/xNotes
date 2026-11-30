@@ -174,7 +174,7 @@ struct SettingsView: View {
                     HStack {
                         Text("Entries in Menu Bar Menu")
                         Spacer()
-                        Text(statusMenuClipboardCount == 0 ? "Off" : "\(statusMenuClipboardCount)")
+                        (statusMenuClipboardCount == 0 ? Text("Off") : Text(verbatim: "\(statusMenuClipboardCount)"))
                             .foregroundColor(.secondary)
                     }
                 }
@@ -368,7 +368,7 @@ struct SettingsView: View {
             Text("Syncing…")
                 .foregroundStyle(.secondary)
         case .synced(let date, let otherMacs):
-            let macs = otherMacs == 1 ? "1 other Mac" : "\(otherMacs) other Macs"
+            let macs = String(localized: "\(otherMacs) other Macs")
             Text("Last synced \(date.formatted(date: .omitted, time: .standard)) with \(macs).")
                 .foregroundStyle(.secondary)
         case .failed(let message):
@@ -379,8 +379,8 @@ struct SettingsView: View {
 
     private func chooseSyncFolder() {
         let panel = NSOpenPanel()
-        panel.title = "Choose Sync Folder"
-        panel.message = "Choose a folder that is synced between your Macs. Use the same folder on every Mac."
+        panel.title = String(localized: "Choose Sync Folder")
+        panel.message = String(localized: "Choose a folder that is synced between your Macs. Use the same folder on every Mac.")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
@@ -395,7 +395,7 @@ struct SettingsView: View {
 
     private func exportTextExpansions() {
         let panel = NSSavePanel()
-        panel.title = "Export Text Expansions"
+        panel.title = String(localized: "Export Text Expansions")
         panel.allowedContentTypes = [UTType.json]
         panel.nameFieldStringValue = NotesExporter.datedFileName("xNotes-TextExpansions", extension: "json")
         panel.canCreateDirectories = true

@@ -69,7 +69,7 @@ struct TabContextBar: View {
                 .onTapGesture(count: 2) {
                     if tab.kind == .note { beginEditingTitle() }
                 }
-                .help(tab.kind == .note ? "Double-click to rename" : "")
+                .help(tab.kind == .note ? Text("Double-click to rename") : Text(verbatim: ""))
         }
     }
 
@@ -98,9 +98,9 @@ struct TabContextBar: View {
             }
         case .clipboard:
             let pinned = tab.clipboardItems.filter { $0.pinnedSlot != nil }.count
-            Text(pinned > 0
-                 ? "\(tab.clipboardItems.count) items · \(pinned) pinned"
-                 : "\(tab.clipboardItems.count) items")
+            pinned > 0
+                ? Text("\(tab.clipboardItems.count) items · \(pinned) pinned")
+                : Text("\(tab.clipboardItems.count) items")
         case .expansions:
             let active = textExpansionStore.rules.filter(\.isEnabled).count
             Text("\(active) of \(textExpansionStore.rules.count) active")
@@ -108,7 +108,7 @@ struct TabContextBar: View {
     }
 
     private func relativeDate(_ date: Date, now: Date) -> String {
-        if now.timeIntervalSince(date) < 60 { return "just now" }
+        if now.timeIntervalSince(date) < 60 { return String(localized: "just now") }
         return Self.relativeFormatter.localizedString(for: date, relativeTo: now)
     }
 
@@ -125,9 +125,9 @@ struct TabContextBar: View {
 
     private func autoDeleteHint(now: Date) -> String {
         guard let deadline = notesManager.autoDeleteDeadline(for: tab) else {
-            return "Locked – never deleted automatically"
+            return String(localized: "Locked – never deleted automatically")
         }
-        return "Deleted automatically \(AutoDeleteFormat.relative(deadline, now: now)) (\(AutoDeleteFormat.absolute(deadline))) unless edited or locked"
+        return String(localized: "Deleted automatically \(AutoDeleteFormat.relative(deadline, now: now)) (\(AutoDeleteFormat.absolute(deadline))) unless edited or locked")
     }
 
     private static let relativeFormatter: RelativeDateTimeFormatter = {
@@ -161,7 +161,7 @@ struct TabContextBar: View {
     private var actionsMenu: some View {
         Menu {
             Button("Rename…", action: beginEditingTitle)
-            Button(tab.isLocked ? "Unlock Tab" : "Lock Tab") { onRequestToggleLock(tab) }
+            Button(tab.isLocked ? String(localized: "Unlock Tab") : String(localized: "Lock Tab")) { onRequestToggleLock(tab) }
             Divider()
             Button("Delete Tab…") { onRequestClose(tab) }
                 .disabled(tab.isLocked || notesManager.tabs.count <= 1)

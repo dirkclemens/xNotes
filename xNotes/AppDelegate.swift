@@ -36,7 +36,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         
         if let button = statusItem?.button {
-            button.image = NSImage(systemSymbolName: "note.text", accessibilityDescription: "Notes")
+            button.image = NSImage(systemSymbolName: "note.text", accessibilityDescription: String(localized: "Notes"))
             button.action = #selector(togglePopover)
             button.target = self
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -325,7 +325,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if let clipboardTab = notesManager.tabs.first(where: { $0.kind == .clipboard }) {
             let latestItems = Array(clipboardTab.clipboardItems.prefix(Self.statusMenuClipboardCount()))
             if !latestItems.isEmpty {
-                let clipboardHeader = NSMenuItem(title: "Clipboard", action: nil, keyEquivalent: "")
+                let clipboardHeader = NSMenuItem(title: String(localized: "Clipboard"), action: nil, keyEquivalent: "")
                 clipboardHeader.isEnabled = false
                 menu.addItem(clipboardHeader)
 
@@ -372,11 +372,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        let aboutItem = NSMenuItem(title: "About xNotes", action: #selector(showAbout), keyEquivalent: "")
+        let aboutItem = NSMenuItem(title: String(localized: "About xNotes"), action: #selector(showAbout), keyEquivalent: "")
         aboutItem.target = self
         menu.addItem(aboutItem)
 
-        let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: String(localized: "Quit xNotes"), action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 

@@ -24,133 +24,133 @@ nonisolated enum BuiltinTransforms {
 
     static let all: [ClipboardTransform] = [
         // Case
-        ClipboardTransform(id: "case.upper", title: "UPPERCASE", group: Group.textCase) { text, _ in
+        ClipboardTransform(id: "case.upper", title: String(localized: "UPPERCASE"), group: Group.textCase) { text, _ in
             text.uppercased()
         },
-        ClipboardTransform(id: "case.lower", title: "lowercase", group: Group.textCase) { text, _ in
+        ClipboardTransform(id: "case.lower", title: String(localized: "lowercase"), group: Group.textCase) { text, _ in
             text.lowercased()
         },
-        ClipboardTransform(id: "case.snake", title: "snake_case", group: Group.textCase, section: 1) { text, _ in
+        ClipboardTransform(id: "case.snake", title: String(localized: "snake_case"), group: Group.textCase, section: 1) { text, _ in
             words(from: text).joined(separator: "_")
         },
-        ClipboardTransform(id: "case.kebab", title: "kebab-case", group: Group.textCase, section: 1) { text, _ in
+        ClipboardTransform(id: "case.kebab", title: String(localized: "kebab-case"), group: Group.textCase, section: 1) { text, _ in
             words(from: text).joined(separator: "-")
         },
-        ClipboardTransform(id: "case.camel", title: "camelCase", group: Group.textCase, section: 1) { text, _ in
+        ClipboardTransform(id: "case.camel", title: String(localized: "camelCase"), group: Group.textCase, section: 1) { text, _ in
             let parts = words(from: text)
             guard let first = parts.first else { return nil }
             let tail = parts.dropFirst().map { $0.prefix(1).uppercased() + $0.dropFirst() }
             return ([first] + tail).joined()
         },
-        ClipboardTransform(id: "case.separators-to-spaces", title: "Replace `_` and `-` with Spaces", group: Group.textCase, section: 2) { text, _ in
+        ClipboardTransform(id: "case.separators-to-spaces", title: String(localized: "Replace `_` and `-` with Spaces"), group: Group.textCase, section: 2) { text, _ in
             text.replacingOccurrences(of: "_", with: " ")
                 .replacingOccurrences(of: "-", with: " ")
         },
 
         // Whitespace
-        ClipboardTransform(id: "ws.trim", title: "Trim", group: Group.whitespace) { text, _ in
+        ClipboardTransform(id: "ws.trim", title: String(localized: "Trim"), group: Group.whitespace) { text, _ in
             text.trimmingCharacters(in: .whitespacesAndNewlines)
         },
-        ClipboardTransform(id: "ws.trim-lines", title: "Trim Each Line", group: Group.whitespace) { text, _ in
+        ClipboardTransform(id: "ws.trim-lines", title: String(localized: "Trim Each Line"), group: Group.whitespace) { text, _ in
             text.components(separatedBy: .newlines)
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .joined(separator: "\n")
         },
-        ClipboardTransform(id: "ws.collapse", title: "Collapse Whitespace", group: Group.whitespace) { text, _ in
+        ClipboardTransform(id: "ws.collapse", title: String(localized: "Collapse Whitespace"), group: Group.whitespace) { text, _ in
             text.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
         },
 
         // Lines
-        ClipboardTransform(id: "lines.sort", title: "Sort Lines", group: Group.lines) { text, _ in
+        ClipboardTransform(id: "lines.sort", title: String(localized: "Sort Lines"), group: Group.lines) { text, _ in
             text.components(separatedBy: .newlines)
                 .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
                 .joined(separator: "\n")
         },
-        ClipboardTransform(id: "lines.unique", title: "Unique Lines", group: Group.lines) { text, _ in
+        ClipboardTransform(id: "lines.unique", title: String(localized: "Unique Lines"), group: Group.lines) { text, _ in
             var seen = Set<String>()
             return text.components(separatedBy: .newlines)
                 .filter { seen.insert($0).inserted }
                 .joined(separator: "\n")
         },
-        ClipboardTransform(id: "lines.reverse", title: "Reverse Lines", group: Group.lines) { text, _ in
+        ClipboardTransform(id: "lines.reverse", title: String(localized: "Reverse Lines"), group: Group.lines) { text, _ in
             text.components(separatedBy: .newlines).reversed().joined(separator: "\n")
         },
-        ClipboardTransform(id: "lines.lf", title: "Line Endings → LF", group: Group.lines, section: 1) { text, _ in
+        ClipboardTransform(id: "lines.lf", title: String(localized: "Line Endings → LF"), group: Group.lines, section: 1) { text, _ in
             normalizedToLF(text)
         },
-        ClipboardTransform(id: "lines.crlf", title: "Line Endings → CRLF", group: Group.lines, section: 1) { text, _ in
+        ClipboardTransform(id: "lines.crlf", title: String(localized: "Line Endings → CRLF"), group: Group.lines, section: 1) { text, _ in
             normalizedToLF(text).replacingOccurrences(of: "\n", with: "\r\n")
         },
 
         // Encode & Decode
-        ClipboardTransform(id: "encode.url", title: "URL Encode", group: Group.encode) { text, _ in
+        ClipboardTransform(id: "encode.url", title: String(localized: "URL Encode"), group: Group.encode) { text, _ in
             text.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
         },
-        ClipboardTransform(id: "decode.url", title: "URL Decode", group: Group.encode) { text, _ in
+        ClipboardTransform(id: "decode.url", title: String(localized: "URL Decode"), group: Group.encode) { text, _ in
             text.removingPercentEncoding
         },
-        ClipboardTransform(id: "encode.base64", title: "Base64 Encode", group: Group.encode, section: 1) { text, _ in
+        ClipboardTransform(id: "encode.base64", title: String(localized: "Base64 Encode"), group: Group.encode, section: 1) { text, _ in
             Data(text.utf8).base64EncodedString()
         },
-        ClipboardTransform(id: "decode.base64", title: "Base64 Decode", group: Group.encode, section: 1) { text, _ in
+        ClipboardTransform(id: "decode.base64", title: String(localized: "Base64 Decode"), group: Group.encode, section: 1) { text, _ in
             guard let data = Data(base64Encoded: text.trimmingCharacters(in: .whitespacesAndNewlines)),
                   let decoded = String(data: data, encoding: .utf8) else {
-                throw TransformError(message: "The text is not valid Base64 (UTF-8).")
+                throw TransformError(message: String(localized: "The text is not valid Base64 (UTF-8)."))
             }
             return decoded
         },
-        ClipboardTransform(id: "convert.html-markdown", title: "HTML → Markdown", group: Group.encode, section: 2) { text, _ in
+        ClipboardTransform(id: "convert.html-markdown", title: String(localized: "HTML → Markdown"), group: Group.encode, section: 2) { text, _ in
             htmlToMarkdown(text)
         },
 
         // JSON
-        ClipboardTransform(id: "json.pretty", title: "Pretty Print", group: Group.json) { text, _ in
+        ClipboardTransform(id: "json.pretty", title: String(localized: "Pretty Print"), group: Group.json) { text, _ in
             try reserializeJSON(text, options: [.prettyPrinted, .sortedKeys])
         },
-        ClipboardTransform(id: "json.minify", title: "Minify", group: Group.json) { text, _ in
+        ClipboardTransform(id: "json.minify", title: String(localized: "Minify"), group: Group.json) { text, _ in
             try reserializeJSON(text, options: [.sortedKeys])
         },
-        ClipboardTransform(id: "json.escape-string", title: "Escape as JSON String", group: Group.json) { text, _ in
+        ClipboardTransform(id: "json.escape-string", title: String(localized: "Escape as JSON String"), group: Group.json) { text, _ in
             guard let data = try? JSONEncoder().encode(text) else { return nil }
             return String(data: data, encoding: .utf8)
         },
 
         // Quotes & Escaping
-        ClipboardTransform(id: "quotes.wrap", title: "Wrap in Quotes", group: Group.quotes) { text, _ in
+        ClipboardTransform(id: "quotes.wrap", title: String(localized: "Wrap in Quotes"), group: Group.quotes) { text, _ in
             "\"\(text)\""
         },
-        ClipboardTransform(id: "quotes.remove", title: "Remove Quotes", group: Group.quotes) { text, _ in
+        ClipboardTransform(id: "quotes.remove", title: String(localized: "Remove Quotes"), group: Group.quotes) { text, _ in
             for quote in ["\"", "'"] where text.count >= 2 && text.hasPrefix(quote) && text.hasSuffix(quote) {
                 return String(text.dropFirst().dropLast())
             }
             return nil
         },
-        ClipboardTransform(id: "escape.shell", title: "Escape for Shell", group: Group.quotes, section: 1) { text, _ in
+        ClipboardTransform(id: "escape.shell", title: String(localized: "Escape for Shell"), group: Group.quotes, section: 1) { text, _ in
             "'\(text.replacingOccurrences(of: "'", with: "'\"'\"'"))'"
         },
 
         // Prefix & Suffix
-        ClipboardTransform(id: "affix.add-prefix", title: "Add Prefix", group: Group.affix, input: .prompt(label: "Prefix:")) { text, prefix in
+        ClipboardTransform(id: "affix.add-prefix", title: String(localized: "Add Prefix"), group: Group.affix, input: .prompt(label: String(localized: "Prefix:"))) { text, prefix in
             "\(prefix ?? "")\(text)"
         },
-        ClipboardTransform(id: "affix.remove-prefix", title: "Remove Prefix", group: Group.affix, input: .prompt(label: "Prefix:")) { text, prefix in
+        ClipboardTransform(id: "affix.remove-prefix", title: String(localized: "Remove Prefix"), group: Group.affix, input: .prompt(label: String(localized: "Prefix:"))) { text, prefix in
             guard let prefix, !prefix.isEmpty, text.hasPrefix(prefix) else { return nil }
             return String(text.dropFirst(prefix.count))
         },
-        ClipboardTransform(id: "affix.add-suffix", title: "Add Suffix", group: Group.affix, section: 1, input: .prompt(label: "Suffix:")) { text, suffix in
+        ClipboardTransform(id: "affix.add-suffix", title: String(localized: "Add Suffix"), group: Group.affix, section: 1, input: .prompt(label: String(localized: "Suffix:"))) { text, suffix in
             "\(text)\(suffix ?? "")"
         },
-        ClipboardTransform(id: "affix.remove-suffix", title: "Remove Suffix", group: Group.affix, section: 1, input: .prompt(label: "Suffix:")) { text, suffix in
+        ClipboardTransform(id: "affix.remove-suffix", title: String(localized: "Remove Suffix"), group: Group.affix, section: 1, input: .prompt(label: String(localized: "Suffix:"))) { text, suffix in
             guard let suffix, !suffix.isEmpty, text.hasSuffix(suffix) else { return nil }
             return String(text.dropLast(suffix.count))
         },
 
         // Extract
-        ClipboardTransform(id: "extract.emails", title: "Emails", group: Group.extract) { text, _ in
+        ClipboardTransform(id: "extract.emails", title: String(localized: "Emails"), group: Group.extract) { text, _ in
             let emails = extractedEmails(in: text)
             return emails.isEmpty ? nil : emails.joined(separator: "\n")
         },
-        ClipboardTransform(id: "extract.urls", title: "URLs", group: Group.extract) { text, _ in
+        ClipboardTransform(id: "extract.urls", title: String(localized: "URLs"), group: Group.extract) { text, _ in
             let urls = extractedURLs(in: text)
             return urls.isEmpty ? nil : urls.joined(separator: "\n")
         },
@@ -166,7 +166,7 @@ nonisolated enum BuiltinTransforms {
     fileprivate static func reserializeJSON(_ text: String, options: JSONSerialization.WritingOptions) throws -> String? {
         guard let data = text.data(using: .utf8),
               let object = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
-            throw TransformError(message: "The text is not valid JSON.")
+            throw TransformError(message: String(localized: "The text is not valid JSON."))
         }
         let output = try JSONSerialization.data(withJSONObject: object, options: options.union(.fragmentsAllowed))
         return String(data: output, encoding: .utf8)

@@ -43,7 +43,7 @@ enum NotesExporter {
 
     static func exportNotesAs(from notesManager: NotesManager, completion: @escaping (Outcome) -> Void) {
         let panel = NSSavePanel()
-        panel.title = "Export Notes"
+        panel.title = String(localized: "Export Notes")
         panel.allowedContentTypes = [UTType.plainText]
         panel.nameFieldStringValue = datedFileName("xNotes-Export", extension: "txt")
         panel.canCreateDirectories = true
@@ -57,7 +57,7 @@ enum NotesExporter {
 
     static func exportBackup(from notesManager: NotesManager, completion: @escaping (Outcome) -> Void) {
         let panel = NSSavePanel()
-        panel.title = "Export Backup"
+        panel.title = String(localized: "Export Backup")
         panel.allowedContentTypes = [UTType.json]
         panel.nameFieldStringValue = datedFileName("xNotes-Backup", extension: "json")
         panel.canCreateDirectories = true
@@ -66,9 +66,9 @@ enum NotesExporter {
             do {
                 let data = try notesManager.exportBackupData()
                 try data.write(to: url, options: .atomic)
-                completion(.success("Backup saved to \(displayPath(url))."))
+                completion(.success(String(localized: "Backup saved to \(displayPath(url)).")))
             } catch {
-                completion(.failure("Backup export failed: \(error.localizedDescription)"))
+                completion(.failure(String(localized: "Backup export failed: \(error.localizedDescription)")))
             }
         }
     }
@@ -85,7 +85,7 @@ enum NotesExporter {
             do {
                 let data = try Data(contentsOf: url)
                 try notesManager.importBackupData(data)
-                completion(.success("Backup imported from \(displayPath(url))."))
+                completion(.success(String(localized: "Backup imported from \(displayPath(url)).")))
             } catch {
                 completion(.failure("Backup import failed: \(error.localizedDescription)"))
             }
@@ -101,9 +101,9 @@ enum NotesExporter {
             let outcome: Outcome
             do {
                 try text.write(to: url, atomically: true, encoding: .utf8)
-                outcome = .success("Notes exported to \(path).")
+                outcome = .success(String(localized: "Notes exported to \(path)."))
             } catch {
-                outcome = .failure("Export failed: \(error.localizedDescription)")
+                outcome = .failure(String(localized: "Export failed: \(error.localizedDescription)"))
             }
             DispatchQueue.main.async {
                 completion(outcome)
@@ -114,7 +114,7 @@ enum NotesExporter {
     private static func exportText(of notesManager: NotesManager) -> String {
         var text = ""
         for (index, tab) in notesManager.tabs.enumerated() {
-            let title = tab.title ?? "Tab \(index + 1)"
+            let title = tab.title ?? String(localized: "Tab \(index + 1)")
             text += "===== \(title) =====\n"
             text += tab.content + "\n\n"
         }

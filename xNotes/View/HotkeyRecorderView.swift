@@ -21,7 +21,7 @@ struct HotkeyRecorderView: View {
                 .frame(minWidth: 140, alignment: .leading)
                 .foregroundColor(isRecording ? .primary : .secondary)
 
-            Button(isRecording ? "Press keys..." : "Record") {
+            Button(isRecording ? String(localized: "Press keys…") : String(localized: "Record")) {
                 toggleRecording()
             }
 
@@ -37,7 +37,7 @@ struct HotkeyRecorderView: View {
     }
 
     private var displayString: String {
-        guard keyCode >= 0 else { return "Not set" }
+        guard keyCode >= 0 else { return String(localized: "Not set") }
         return HotkeyFormatter.format(keyCode: UInt16(keyCode), modifiers: modifiers)
     }
 
@@ -95,12 +95,12 @@ enum HotkeyFormatter {
     private static func keyCodeToString(_ keyCode: UInt16) -> String {
         guard let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
               let rawLayoutData = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else {
-            return "Key \(keyCode)"
+            return String(localized: "Key \(keyCode)")
         }
 
         let layoutData = unsafeBitCast(rawLayoutData, to: CFData.self)
         guard let layoutPtr = CFDataGetBytePtr(layoutData) else {
-            return "Key \(keyCode)"
+            return String(localized: "Key \(keyCode)")
         }
 
         var deadKeyState: UInt32 = 0
@@ -121,6 +121,6 @@ enum HotkeyFormatter {
         if status == noErr, length > 0 {
             return String(utf16CodeUnits: chars, count: length).uppercased()
         }
-        return "Key \(keyCode)"
+        return String(localized: "Key \(keyCode)")
     }
 }

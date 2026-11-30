@@ -64,7 +64,7 @@ nonisolated enum JavaScriptTransformLoader {
                 let metadata = parseMetadata(source, fileURL: url)
                 try validate(source: source, url: url)
                 guard !usedIds.contains(metadata.id) else {
-                    throw TransformError(message: "Duplicate id “\(metadata.id)”.")
+                    throw TransformError(message: String(localized: "Duplicate id “\(metadata.id)”."))
                 }
                 usedIds.insert(metadata.id)
                 result.transforms.append(makeTransform(metadata: metadata, source: source, url: url))
@@ -149,7 +149,7 @@ nonisolated enum JavaScriptTransformLoader {
         if let message = exception.message { throw TransformError(message: message) }
         let function = context.objectForKeyedSubscript("transform")
         guard let function, isFunction(function, in: context) else {
-            throw TransformError(message: "No function named transform(input, ctx) found.")
+            throw TransformError(message: String(localized: "No function named transform(input, ctx) found."))
         }
     }
 
@@ -158,7 +158,7 @@ nonisolated enum JavaScriptTransformLoader {
         if let message = exception.message { throw TransformError(message: message) }
 
         guard let function = context.objectForKeyedSubscript("transform"), isFunction(function, in: context) else {
-            throw TransformError(message: "No function named transform(input, ctx) found.")
+            throw TransformError(message: String(localized: "No function named transform(input, ctx) found."))
         }
 
         let ctx: [String: Any] = [
@@ -181,7 +181,7 @@ nonisolated enum JavaScriptTransformLoader {
 
     private static func makeContext(source: String, url: URL) throws -> (JSContext, ExceptionBox) {
         guard let context = JSContext() else {
-            throw TransformError(message: "Could not create a JavaScript context.")
+            throw TransformError(message: String(localized: "Could not create a JavaScript context."))
         }
         context.name = url.lastPathComponent
         JSExecutionTimeLimit.apply(to: context, seconds: executionTimeLimit)
@@ -189,9 +189,9 @@ nonisolated enum JavaScriptTransformLoader {
         let box = ExceptionBox()
         context.exceptionHandler = { _, exception in
             guard box.message == nil else { return }
-            let text = exception?.toString() ?? "Unknown JavaScript error"
+            let text = exception?.toString() ?? String(localized: "Unknown JavaScript error")
             if text.contains("execution terminated") {
-                box.message = "Stopped after \(Int(executionTimeLimit)) s (endless loop?)."
+                box.message = String(localized: "Stopped after \(Int(executionTimeLimit)) s (endless loop?).")
                 return
             }
             let line = exception?.objectForKeyedSubscript("line")

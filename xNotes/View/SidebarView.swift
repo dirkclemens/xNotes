@@ -86,13 +86,13 @@ struct SidebarView: View {
             SidebarIconButton(
                 systemName: keepWindowOpen ? "pin.fill" : "pin",
                 isActive: keepWindowOpen,
-                help: keepWindowOpen ? "Window stays on top" : "Normal window behavior",
+                help: keepWindowOpen ? String(localized: "Window stays on top") : String(localized: "Normal window behavior"),
                 action: { keepWindowOpen.toggle() }
             )
-            SidebarIconButton(systemName: "gear", help: "Settings", action: onOpenSettings)
+            SidebarIconButton(systemName: "gear", help: String(localized: "Settings"), action: onOpenSettings)
             SidebarIconButton(
                 systemName: "power",
-                help: NSLocalizedString("QuitMenuTitle", comment: ""),
+                help: String(localized: "Quit xNotes"),
                 action: { NSApp.terminate(nil) }
             )
         }
@@ -179,7 +179,7 @@ private struct SidebarSystemButton: View {
     }
 
     private var title: String {
-        kind == .clipboard ? "Clipboard" : "Text Expansions"
+        kind == .clipboard ? String(localized: "Clipboard") : String(localized: "Text Expansions")
     }
 
     private var iconColor: Color {

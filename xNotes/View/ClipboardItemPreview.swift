@@ -234,7 +234,7 @@ struct ClipboardItemPreview: View {
                 .resizable()
                 .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.sourceAppName ?? "Unknown App")
+                Text(item.sourceAppName ?? String(localized: "Unknown App"))
                     .font(.system(size: 12, weight: .semibold))
                 Text(Self.relativeFormatter.localizedString(for: item.date, relativeTo: Date()))
                     .font(.system(size: 11))
@@ -259,16 +259,16 @@ struct ClipboardItemPreview: View {
     }
 
     private var kindLabel: String {
-        if item.isImageItem { return "Image" }
-        if item.isFileItem { return item.filePaths.count == 1 ? "File" : "\(item.filePaths.count) Files" }
-        if item.isLink { return "Link" }
-        if item.canPasteRichText { return "Formatted Text" }
-        return "Text"
+        if item.isImageItem { return String(localized: "Image") }
+        if item.isFileItem { return item.filePaths.count == 1 ? String(localized: "File") : String(localized: "\(item.filePaths.count) Files") }
+        if item.isLink { return String(localized: "Link") }
+        if item.canPasteRichText { return String(localized: "Formatted Text") }
+        return String(localized: "Text")
     }
 
     private var sensitiveWarning: String? {
-        if item.isMarkedConcealed { return "Sensitive – marked as a password by the source app" }
-        if item.isFromPasswordApp { return "Sensitive – copied from a password app" }
+        if item.isMarkedConcealed { return String(localized: "Sensitive – marked as a password by the source app") }
+        if item.isFromPasswordApp { return String(localized: "Sensitive – copied from a password app") }
         return nil
     }
 
@@ -381,7 +381,7 @@ struct ClipboardItemPreview: View {
     }
 
     private func fileDetails(_ values: URLResourceValues) -> String {
-        var details = [values.localizedTypeDescription ?? (values.isDirectory == true ? "Folder" : "File")]
+        var details = [values.localizedTypeDescription ?? (values.isDirectory == true ? String(localized: "Folder") : String(localized: "File"))]
         if values.isDirectory != true, let size = values.fileSize {
             details.append(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
         }
@@ -418,7 +418,7 @@ struct ClipboardItemPreview: View {
                 .lineLimit(lineLimit + 4)
                 .fixedSize(horizontal: false, vertical: true)
             if hiddenLines > 0 {
-                Text("+ \(hiddenLines) more \(hiddenLines == 1 ? "line" : "lines")")
+                Text("+ \(hiddenLines) more lines")
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
             }
@@ -451,45 +451,45 @@ struct ClipboardItemPreview: View {
     }
 
     private var detailRows: [DetailRow] {
-        var rows = [DetailRow(label: "Copied", value: Self.dateFormatter.string(from: item.date))]
+        var rows = [DetailRow(label: String(localized: "Copied"), value: Self.dateFormatter.string(from: item.date))]
         if let bundleId = item.sourceAppBundleId {
-            rows.append(DetailRow(label: "App ID", value: bundleId))
+            rows.append(DetailRow(label: String(localized: "App ID"), value: bundleId))
         }
         if let info = item.imageInfo {
             let size = ByteCountFormatter.string(fromByteCount: Int64(info.byteCount), countStyle: .file)
-            rows.append(DetailRow(label: "Image", value: "\(info.width) × \(info.height) pixels"))
-            rows.append(DetailRow(label: "Stored", value: "PNG, \(size)"))
-            rows.append(DetailRow(label: "Copied as", value: info.originalFormat))
+            rows.append(DetailRow(label: String(localized: "Image"), value: String(localized: "\(info.width) × \(info.height) pixels")))
+            rows.append(DetailRow(label: String(localized: "Stored"), value: "PNG, \(size)"))
+            rows.append(DetailRow(label: String(localized: "Copied as"), value: info.originalFormat))
         } else if item.isTextItem {
             if let url = item.linkURL {
-                rows.append(DetailRow(label: "Link", value: linkInfo(for: url)))
+                rows.append(DetailRow(label: String(localized: "Link"), value: linkInfo(for: url)))
                 if !item.removedTrackingParameters.isEmpty {
-                    rows.append(DetailRow(label: "Cleaned", value: "Tracking removed: " + item.removedTrackingParameters.joined(separator: ", ")))
+                    rows.append(DetailRow(label: String(localized: "Cleaned"), value: String(localized: "Tracking removed:") + " " + item.removedTrackingParameters.joined(separator: ", ")))
                 }
             } else {
-                rows.append(DetailRow(label: "Size", value: sizeDescription(for: item.text)))
+                rows.append(DetailRow(label: String(localized: "Size"), value: sizeDescription(for: item.text)))
             }
             if let formatting = formattingInfo {
-                rows.append(DetailRow(label: "Formatting", value: formatting))
+                rows.append(DetailRow(label: String(localized: "Formatting"), value: formatting))
             }
             if item.text != item.originalText {
-                rows.append(DetailRow(label: "Edited", value: "Pastes the edited text"))
+                rows.append(DetailRow(label: String(localized: "Edited"), value: String(localized: "Pastes the edited text")))
             }
         }
         let formats = ClipboardFormats.displayNames(for: item.pasteboardTypes)
         if !formats.isEmpty {
-            rows.append(DetailRow(label: "Formats", value: formats.joined(separator: ", ")))
+            rows.append(DetailRow(label: String(localized: "Formats"), value: formats.joined(separator: ", ")))
         }
         if let slot = item.pinnedSlot {
-            rows.append(DetailRow(label: "Pinned", value: "Slot \(slot), paste with ⌥\(slot)"))
+            rows.append(DetailRow(label: String(localized: "Pinned"), value: String(localized: "Slot \(slot), paste with ⌥\(slot)")))
         }
         return rows
     }
 
     private func linkInfo(for url: URL) -> String {
-        var parts = [url.scheme?.lowercased() == "http" ? "Not encrypted (http)" : "Encrypted (https)"]
+        var parts = [url.scheme?.lowercased() == "http" ? String(localized: "Not encrypted (http)") : String(localized: "Encrypted (https)")]
         if item.linkTitle == nil {
-            parts.append("no title, Markdown links use the domain")
+            parts.append(String(localized: "no title, Markdown links use the domain"))
         }
         return parts.joined(separator: ", ")
     }
@@ -505,11 +505,11 @@ struct ClipboardItemPreview: View {
         }.joined(separator: ", ")
         let usage: String
         if !item.canPasteRichText {
-            usage = "not used, the text was edited"
+            usage = String(localized: "not used, the text was edited")
         } else if pasteAsPlainText {
-            usage = "not used, Paste as Plain Text is on"
+            usage = String(localized: "not used, Paste as Plain Text is on")
         } else {
-            usage = "pastes with formatting"
+            usage = String(localized: "pastes with formatting")
         }
         return "\(formats) – \(usage)"
     }
@@ -520,10 +520,10 @@ struct ClipboardItemPreview: View {
             if character.isNewline { count += 1 }
         }
         let words = text.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).count
-        var parts = ["\(characters) \(characters == 1 ? "character" : "characters")"]
-        parts.append("\(words) \(words == 1 ? "word" : "words")")
+        var parts = [String(localized: "\(characters) characters")]
+        parts.append(String(localized: "\(words) words"))
         if lines > 1 {
-            parts.append("\(lines) lines")
+            parts.append(String(localized: "\(lines) lines"))
         }
         return parts.joined(separator: ", ")
     }
@@ -533,7 +533,7 @@ struct ClipboardItemPreview: View {
            let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleId) {
             return NSWorkspace.shared.icon(forFile: appURL.path)
         }
-        return NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Clipboard") ?? NSImage()
+        return NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: String(localized: "Clipboard")) ?? NSImage()
     }
 
     private static let dateFormatter: DateFormatter = {

@@ -188,7 +188,7 @@ struct NotesView: View {
                     .foregroundColor(keepWindowOpen.wrappedValue ? .accentColor : .secondary)
                     .font(.system(size: 11))
             }
-            .help(keepWindowOpen.wrappedValue ? "Window stays on top" : "Normal window behavior")
+            .help(keepWindowOpen.wrappedValue ? Text("Window stays on top") : Text("Normal window behavior"))
             
             Spacer()
             Button(action: { NSApp.terminate(nil) }) {
@@ -196,7 +196,7 @@ struct NotesView: View {
                     .font(.system(size: 12))
             }
             .foregroundColor(.secondary)
-            .help(NSLocalizedString("QuitMenuTitle", comment: ""))
+            .help(Text("Quit xNotes"))
         }
         .font(.caption)
     }
@@ -214,10 +214,10 @@ struct NotesView: View {
         let title = notesManager.displayTitle(for: confirmation.tab)
         switch confirmation {
         case .delete:
-            return "\"\(title)\" and its content will be deleted permanently. This cannot be undone."
+            return String(localized: "\"\(title)\" and its content will be deleted permanently. This cannot be undone.")
         case .unlockExpired(let tab):
             let days = max(1, Int(Date().timeIntervalSince(tab.lastEditedAt) / (24 * 60 * 60)))
-            return "\"\(title)\" was last edited \(days) days ago, longer than the auto-delete period of \(notesManager.autoDeleteDays()) days. Unlocking it deletes it and its content permanently. Choose \"Unlock and Keep\" to restart the countdown instead."
+            return String(localized: "\"\(title)\" was last edited \(days) days ago, longer than the auto-delete period of \(notesManager.autoDeleteDays()) days. Unlocking it deletes it and its content permanently. Choose \"Unlock and Keep\" to restart the countdown instead.")
         }
     }
 

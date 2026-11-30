@@ -23,6 +23,7 @@
 - Types use `PascalCase` (e.g., `NotesManager`), variables/functions use `camelCase`.
 - Prefer small, focused methods in managers; keep UI logic inside views.
 - No formatter or linter is configured; follow existing file style.
+- UI text is localized (English source, German) in `xNotes/Localizable.xcstrings`. SwiftUI literals are picked up automatically; text passed around as `String` needs `String(localized:)`. Counts use plural variants in the catalog instead of `count == 1 ? … : …`. Transform group names stay English (plugins refer to them with `@group`) and are translated only where they are shown.
 
 ## Testing Guidelines
 - No test framework is currently set up.

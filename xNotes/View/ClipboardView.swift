@@ -197,7 +197,7 @@ struct ClipboardView: View {
                 Task {
                     if let markdownLink = await notesManager.markdownLink(forItem: item.id) {
                         notesManager.copyTextToPasteboard(markdownLink)
-                        transformRegistry.show("Copied \(markdownLink)")
+                        transformRegistry.show(String(localized: "Copied \(markdownLink)"))
                     }
                 }
             }
@@ -211,7 +211,7 @@ struct ClipboardView: View {
             }
         }
         if item.isFileItem {
-            Button(item.filePaths.count == 1 ? "Show in Finder" : "Show Files in Finder") {
+            Button(item.filePaths.count == 1 ? String(localized: "Show in Finder") : String(localized: "Show Files in Finder")) {
                 NSWorkspace.shared.activateFileViewerSelecting(item.fileURLs)
             }
             .disabled(!item.filePaths.contains { FileManager.default.fileExists(atPath: $0) })
@@ -266,7 +266,7 @@ struct ClipboardView: View {
     @ViewBuilder
     private func transformMenus(for item: ClipboardItem) -> some View {
         ForEach(transformRegistry.groups) { group in
-            Menu(group.name) {
+            Menu(LocalizedStringKey(group.name)) {
                 ForEach(Array(group.sections.enumerated()), id: \.offset) { index, section in
                     if index > 0 {
                         Divider()
@@ -331,7 +331,7 @@ struct ClipboardView: View {
     /// Opens a copy, so edits in Preview don't change the stored clipboard image.
     private func openImageInPreview(_ item: ClipboardItem) {
         guard let data = notesManager.imageStore.imageData(for: item.id) else {
-            transformRegistry.show("The image file of this entry is missing.", isError: true)
+            transformRegistry.show(String(localized: "The image file of this entry is missing."), isError: true)
             return
         }
         let url = FileManager.default.temporaryDirectory
@@ -340,17 +340,17 @@ struct ClipboardView: View {
             try data.write(to: url, options: .atomic)
             NSWorkspace.shared.open(url)
         } catch {
-            transformRegistry.show("Couldn't open the image: \(error.localizedDescription)", isError: true)
+            transformRegistry.show(String(localized: "Couldn't open the image: \(error.localizedDescription)"), isError: true)
         }
     }
 
     private func saveImage(_ item: ClipboardItem) {
         guard let data = notesManager.imageStore.imageData(for: item.id) else {
-            transformRegistry.show("The image file of this entry is missing.", isError: true)
+            transformRegistry.show(String(localized: "The image file of this entry is missing."), isError: true)
             return
         }
         let panel = NSSavePanel()
-        panel.title = "Save Image"
+        panel.title = String(localized: "Save Image")
         panel.allowedContentTypes = [.png]
         panel.nameFieldStringValue = imageFileName(for: item)
         panel.canCreateDirectories = true
@@ -359,14 +359,14 @@ struct ClipboardView: View {
             do {
                 try data.write(to: url, options: .atomic)
             } catch {
-                transformRegistry.show("Couldn't save the image: \(error.localizedDescription)", isError: true)
+                transformRegistry.show(String(localized: "Couldn't save the image: \(error.localizedDescription)"), isError: true)
             }
         }
     }
 
     /// e.g. "Clipboard Image 2026-11-22 at 14.05.12.png", like macOS screenshots.
     private func imageFileName(for item: ClipboardItem) -> String {
-        "Clipboard Image \(Self.imageFileDateFormatter.string(from: item.date)).png"
+        String(localized: "Clipboard Image \(Self.imageFileDateFormatter.string(from: item.date))") + ".png"
     }
 
     private static let imageFileDateFormatter: DateFormatter = {
@@ -418,7 +418,7 @@ struct ClipboardView: View {
            let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleId) {
             return NSWorkspace.shared.icon(forFile: appURL.path)
         }
-        return NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Clipboard") ?? NSImage()
+        return NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: String(localized: "Clipboard")) ?? NSImage()
     }
 }
 

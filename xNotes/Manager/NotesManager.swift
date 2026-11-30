@@ -229,7 +229,7 @@ class NotesManager: ObservableObject {
             ?? note.content.components(separatedBy: .newlines)
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .first { !$0.isEmpty }
-            ?? "Note"
+            ?? String(localized: "Note")
         let tab = NoteTab(
             content: note.content,
             color: note.color,
@@ -451,10 +451,10 @@ class NotesManager: ObservableObject {
 
     func displayTitle(for tab: NoteTab) -> String {
         if tab.kind == .clipboard {
-            return "Clipboard"
+            return String(localized: "Clipboard")
         }
         if tab.kind == .expansions {
-            return "Text Expansions"
+            return String(localized: "Text Expansions")
         }
         if let title = tab.title, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return title
@@ -467,9 +467,9 @@ class NotesManager: ObservableObject {
             }
         }
         if let index = tabs.firstIndex(where: { $0.id == tab.id }) {
-            return "Tab \(index + 1)"
+            return String(localized: "Tab \(index + 1)")
         }
-        return "Tab"
+        return String(localized: "Tab")
     }
 
     private func startClipboardMonitor() {
@@ -592,7 +592,7 @@ class NotesManager: ObservableObject {
         }
 
         let item = ClipboardItem(
-            text: "Image \(image.info.width) × \(image.info.height)",
+            text: String(localized: "Image \(image.info.width) × \(image.info.height)"),
             sourceAppName: sourceApp?.localizedName,
             sourceAppBundleId: sourceApp?.bundleIdentifier,
             pasteboardTypes: pasteboardTypes,
@@ -700,7 +700,7 @@ class NotesManager: ObservableObject {
     func markdownLink(forItem itemId: ClipboardItem.ID) async -> String? {
         guard let item = clipboardItem(id: itemId), let url = item.linkURL else { return nil }
         if item.linkTitle == nil, item.text == item.originalText {
-            TransformRegistry.shared.show("Loading page title…")
+            TransformRegistry.shared.show(String(localized: "Loading page title…"))
             if let title = await LinkTitleFetcher.title(for: url) {
                 setLinkTitle(title, forItem: itemId)
             }
@@ -823,7 +823,7 @@ class NotesManager: ObservableObject {
         if let imageInfo = item.imageInfo {
             guard let png = imageStore.imageData(for: item.id) else {
                 NSSound.beep()
-                TransformRegistry.shared.show("The image file of this entry is missing.", isError: true)
+                TransformRegistry.shared.show(String(localized: "The image file of this entry is missing."), isError: true)
                 return false
             }
             let pasteboard = NSPasteboard.general
@@ -883,13 +883,13 @@ class NotesManager: ObservableObject {
         if existing.isEmpty {
             NSSound.beep()
             let message = missing.count == 1
-                ? "“\(missingNames[0])” no longer exists at its original location."
-                : "None of the \(missing.count) files exists at its original location any more."
+                ? String(localized: "“\(missingNames[0])” no longer exists at its original location.")
+                : String(localized: "None of the \(missing.count) files exists at its original location any more.")
             TransformRegistry.shared.show(message, isError: true)
             return nil
         }
         TransformRegistry.shared.show(
-            "Skipped \(missing.count) missing \(missing.count == 1 ? "file" : "files"): \(missingNames.joined(separator: ", "))",
+            String(localized: "Skipped \(missing.count) missing files: \(missingNames.joined(separator: ", "))"),
             isError: true
         )
         return ClipboardItem(
@@ -1062,7 +1062,7 @@ class NotesManager: ObservableObject {
                 return trimmed
             }
         }
-        return "Tab \(index + 1)"
+        return String(localized: "Tab \(index + 1)")
     }
 
     private func currentClipboardSourceApp() -> NSRunningApplication? {

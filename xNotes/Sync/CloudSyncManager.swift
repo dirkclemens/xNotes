@@ -184,7 +184,7 @@ final class CloudSyncManager: ObservableObject {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         } catch {
-            status = .failed("Can't create the sync folder: \(error.localizedDescription)")
+            status = .failed(String(localized: "Can't create the sync folder: \(error.localizedDescription)"))
             return
         }
         watch(folder)

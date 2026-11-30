@@ -10,7 +10,7 @@ import Foundation
 enum AutoDeleteFormat {
     /// "in 3 days", "in 5 hours"; "any moment" once the deadline has passed.
     static func relative(_ deadline: Date, now: Date = Date()) -> String {
-        guard deadline > now else { return "any moment" }
+        guard deadline > now else { return String(localized: "any moment") }
         return relativeFormatter.localizedString(for: deadline, relativeTo: now)
     }
 

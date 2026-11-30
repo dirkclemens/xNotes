@@ -57,8 +57,10 @@ final class TransformRegistry: ObservableObject {
         )
 
         if announce {
-            let errorNote = loaded.errors.isEmpty ? "" : ", \(loaded.errors.count) with errors"
-            show("Loaded \(loaded.transforms.count) plugin(s)\(errorNote).", isError: !loaded.errors.isEmpty)
+            let message = loaded.errors.isEmpty
+                ? String(localized: "Loaded \(loaded.transforms.count) plugins.")
+                : String(localized: "Loaded \(loaded.transforms.count) plugins, \(loaded.errors.count) with errors.")
+            show(message, isError: !loaded.errors.isEmpty)
         }
     }
 
