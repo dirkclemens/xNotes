@@ -138,7 +138,7 @@ Debug builds started with the launch argument `-DemoMode YES` use sample data in
 
 ## Third-Party Code
 
-The Markdown editor comes from the Swift package [MarkdownEditorKit](https://github.com/dirkclemens/MarkdownEditorKit), MIT licensed, which is shared with [MarkdownEditor](https://github.com/dirkclemens/MarkdownEditor). Xcode resolves it automatically when building.
+The Markdown editor comes from the Swift package [MarkdownEditorKit](https://github.com/dirkclemens/MarkdownEditorKit) (also PolyForm Noncommercial 1.0.0), which is shared with [MarkdownEditor](https://github.com/dirkclemens/MarkdownEditor). Xcode resolves it automatically when building.
 
 ---
 
