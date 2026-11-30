@@ -24,6 +24,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AF3F5829E43F544892DA9804 /* MarkdownEditorKit in Frameworks */,
+				505E8CF31472A9971D822F93 /* AboutKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -67,6 +68,7 @@
 			name = xNotes;
 			packageProductDependencies = (
 				C8269556143988B8110988FA /* MarkdownEditorKit */,
+				E978A0C696049441C2E4D0F8 /* AboutKit */,
 			);
 			productName = xNotes;
 			productReference = 439B4E952F18BF8C005AF287 /* xNotes.app */;
@@ -98,6 +100,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				E27F4D39B3EE510320F2BD64 /* XCRemoteSwiftPackageReference "MarkdownEditorKit" */,
+				F7E5123349F83958A45DC948 /* XCRemoteSwiftPackageReference "AboutKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 439B4E962F18BF8C005AF287 /* Products */;
@@ -351,10 +354,22 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin PBXBuildFile section */
+		505E8CF31472A9971D822F93 /* AboutKit in Frameworks */ = {isa = PBXBuildFile; productRef = E978A0C696049441C2E4D0F8 /* AboutKit */; };
+/* End PBXBuildFile section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		E27F4D39B3EE510320F2BD64 /* XCRemoteSwiftPackageReference "MarkdownEditorKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/dirkclemens/MarkdownEditorKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+		F7E5123349F83958A45DC948 /* XCRemoteSwiftPackageReference "AboutKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/dirkclemens/AboutKit";
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 1.0.0;
@@ -367,6 +382,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E27F4D39B3EE510320F2BD64 /* XCRemoteSwiftPackageReference "MarkdownEditorKit" */;
 			productName = MarkdownEditorKit;
+		};
+		E978A0C696049441C2E4D0F8 /* AboutKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F7E5123349F83958A45DC948 /* XCRemoteSwiftPackageReference "AboutKit" */;
+			productName = AboutKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

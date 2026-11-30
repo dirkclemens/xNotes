@@ -2,6 +2,7 @@
 //  xNotes
 //
 
+import AboutKit
 import SwiftUI
 import AppKit
 import ServiceManagement
@@ -371,6 +372,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        let aboutItem = NSMenuItem(title: "About xNotes", action: #selector(showAbout), keyEquivalent: "")
+        aboutItem.target = self
+        menu.addItem(aboutItem)
+
         let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
@@ -403,6 +408,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private static func statusMenuClipboardCount() -> Int {
         let stored = UserDefaults.standard.object(forKey: statusMenuClipboardCountKey) as? Int
         return max(0, stored ?? statusMenuClipboardCountDefault)
+    }
+
+    @objc private func showAbout() {
+        AboutWindowController.shared.show(.app)
     }
 
     @objc private func quitApp() {

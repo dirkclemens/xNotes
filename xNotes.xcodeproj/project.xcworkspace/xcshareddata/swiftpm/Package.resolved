@@ -1,6 +1,15 @@
 {
-  "originHash" : "dcf9e0fc7e15cde1aeb9e25f0349cc57df86f540bef22e360401786f7057d2cb",
+  "originHash" : "3834a05106aa529ba6dfd8ed0c944c90ef5ed41bf423b903f20f7adf368a984a",
   "pins" : [
+    {
+      "identity" : "aboutkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/dirkclemens/AboutKit",
+      "state" : {
+        "revision" : "c56d084608e8b555402da29b10caaab8683c9de5",
+        "version" : "1.0.0"
+      }
+    },
     {
       "identity" : "markdowneditorkit",
       "kind" : "remoteSourceControl",
