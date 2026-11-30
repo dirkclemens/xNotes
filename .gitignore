@@ -10,3 +10,5 @@ landing.html
 !screenshot.jpg
 !screenshot.png
 project.md
+# local build counter (see the "Build counter" script phase)
+.buildcounter
