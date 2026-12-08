@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import UpdateKit
 
 @main
 struct xNotesApp: App {
@@ -12,7 +13,7 @@ struct xNotesApp: App {
     init() {
         let showDockIcon = UserDefaults.standard.bool(forKey: "showDockIcon")
         DockIconManager.apply(showDockIcon: showDockIcon)
-        UpdateChecker.checkForUpdate()
+        Updater.shared.start(.app)
     }
     
     var body: some Scene {

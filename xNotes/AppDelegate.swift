@@ -4,6 +4,7 @@
 
 import AboutKit
 import SwiftUI
+import UpdateKit
 import AppKit
 import ServiceManagement
 import Combine
@@ -375,6 +376,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let aboutItem = NSMenuItem(title: String(localized: "About xNotes"), action: #selector(showAbout), keyEquivalent: "")
         aboutItem.target = self
         menu.addItem(aboutItem)
+        let updateItem = NSMenuItem(title: String(localized: "Check for Updates…"), action: #selector(checkForUpdates), keyEquivalent: "")
+        updateItem.target = self
+        menu.addItem(updateItem)
 
         let quitItem = NSMenuItem(title: String(localized: "Quit xNotes"), action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
@@ -412,6 +416,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func showAbout() {
         AboutWindowController.shared.show(.app)
+    }
+
+    @objc private func checkForUpdates() {
+        Updater.shared.checkNow()
     }
 
     @objc private func quitApp() {

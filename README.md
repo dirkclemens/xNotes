@@ -28,6 +28,7 @@ xNotes is a lightweight macOS menu bar notes app that keeps notes in colour-code
 - Editor font, size, theme and line number settings
 - Light and dark mode
 - Optional "keep window open" pin
+- Updates itself: a new release is downloaded, checked and installed on restart (also via “Check for Updates…”)
 
 ## Requirements
 - macOS 14.0 Sonoma or later

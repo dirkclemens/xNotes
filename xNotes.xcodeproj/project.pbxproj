@@ -25,6 +25,7 @@
 			files = (
 				AF3F5829E43F544892DA9804 /* MarkdownEditorKit in Frameworks */,
 				505E8CF31472A9971D822F93 /* AboutKit in Frameworks */,
+				7E1A0C4D2B9F4E0100AA0001 /* UpdateKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -70,6 +71,7 @@
 			packageProductDependencies = (
 				C8269556143988B8110988FA /* MarkdownEditorKit */,
 				E978A0C696049441C2E4D0F8 /* AboutKit */,
+				7E1A0C4D2B9F4E0100AA0002 /* UpdateKit */,
 			);
 			productName = xNotes;
 			productReference = 439B4E952F18BF8C005AF287 /* xNotes.app */;
@@ -103,6 +105,7 @@
 			packageReferences = (
 				E27F4D39B3EE510320F2BD64 /* XCRemoteSwiftPackageReference "MarkdownEditorKit" */,
 				F7E5123349F83958A45DC948 /* XCRemoteSwiftPackageReference "AboutKit" */,
+				7E1A0C4D2B9F4E0100AA0003 /* XCLocalSwiftPackageReference "../UpdateKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 439B4E962F18BF8C005AF287 /* Products */;
@@ -392,7 +395,15 @@
 
 /* Begin PBXBuildFile section */
 		505E8CF31472A9971D822F93 /* AboutKit in Frameworks */ = {isa = PBXBuildFile; productRef = E978A0C696049441C2E4D0F8 /* AboutKit */; };
+		7E1A0C4D2B9F4E0100AA0001 /* UpdateKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7E1A0C4D2B9F4E0100AA0002 /* UpdateKit */; };
 /* End PBXBuildFile section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7E1A0C4D2B9F4E0100AA0003 /* XCLocalSwiftPackageReference "../UpdateKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../UpdateKit;
+		};
+/* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
 		E27F4D39B3EE510320F2BD64 /* XCRemoteSwiftPackageReference "MarkdownEditorKit" */ = {
@@ -423,6 +434,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F7E5123349F83958A45DC948 /* XCRemoteSwiftPackageReference "AboutKit" */;
 			productName = AboutKit;
+		};
+		7E1A0C4D2B9F4E0100AA0002 /* UpdateKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = UpdateKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
