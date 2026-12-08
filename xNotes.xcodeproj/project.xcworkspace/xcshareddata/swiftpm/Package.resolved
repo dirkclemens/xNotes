@@ -1,5 +1,5 @@
 {
-  "originHash" : "3834a05106aa529ba6dfd8ed0c944c90ef5ed41bf423b903f20f7adf368a984a",
+  "originHash" : "9a473907626f8351081e52c5661591f67f2bd911f4eef910b0ae700762fb3059",
   "pins" : [
     {
       "identity" : "aboutkit",
@@ -16,6 +16,15 @@
       "location" : "https://github.com/dirkclemens/MarkdownEditorKit",
       "state" : {
         "revision" : "468cf6ef18d62cf2bb79c4654a26cd8622ab45c0",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "updatekit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/dirkclemens/UpdateKit",
+      "state" : {
+        "revision" : "cc4233becdcfcb7120f1490714dcf8beb3a6d128",
         "version" : "1.0.0"
       }
     }
