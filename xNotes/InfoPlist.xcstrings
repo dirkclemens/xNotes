@@ -1,0 +1,28 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSAppleEventsUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xNotes braucht das, um Einträge der Zwischenablage zu Notizen hinzuzufügen."
+          }
+        }
+      }
+    },
+    "NSRemindersFullAccessUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xNotes braucht das, um Einträge der Zwischenablage zu deinen Erinnerungen hinzuzufügen."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

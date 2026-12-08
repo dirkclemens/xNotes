@@ -577,6 +577,46 @@
         }
       }
     },
+    "Add to Notes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Notizen hinzufügen"
+          }
+        }
+      }
+    },
+    "Add to Reminders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Erinnerungen hinzufügen"
+          }
+        }
+      }
+    },
+    "Added to Notes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Notizen hinzugefügt."
+          }
+        }
+      }
+    },
+    "Added to the reminders list “%@”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur Erinnerungsliste „%@“ hinzugefügt."
+          }
+        }
+      }
+    },
     "App ID" : {
       "localizations" : {
         "de" : {
@@ -884,6 +924,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der JavaScript-Kontext konnte nicht erstellt werden."
+          }
+        }
+      }
+    },
+    "Couldn't add the note: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Notiz konnte nicht angelegt werden: %@"
+          }
+        }
+      }
+    },
+    "Couldn't add the reminder: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erinnerung konnte nicht angelegt werden: %@"
           }
         }
       }
@@ -2858,6 +2918,16 @@
         }
       }
     },
+    "There is no reminders list to add to." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Erinnerungsliste zum Hinzufügen."
+          }
+        }
+      }
+    },
     "Title" : {
       "localizations" : {
         "de" : {
@@ -3235,6 +3305,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "xNotes – Einstellungen"
+          }
+        }
+      }
+    },
+    "xNotes may not access Reminders. Allow it in System Settings ▸ Privacy & Security ▸ Reminders." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xNotes darf nicht auf Erinnerungen zugreifen. Erlaube es unter Systemeinstellungen ▸ Datenschutz & Sicherheit ▸ Erinnerungen."
+          }
+        }
+      }
+    },
+    "xNotes may not control Notes. Allow it in System Settings ▸ Privacy & Security ▸ Automation." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xNotes darf Notizen nicht steuern. Erlaube es unter Systemeinstellungen ▸ Datenschutz & Sicherheit ▸ Automation."
           }
         }
       }

@@ -238,6 +238,14 @@ struct ClipboardView: View {
                 }
             }
         }
+        if !item.isImageItem {
+            Button("Add to Reminders") {
+                Task { await AppleExport.addReminder(for: item) }
+            }
+            Button("Add to Notes") {
+                AppleExport.addNote(for: item)
+            }
+        }
         if item.pinnedSlot == nil {
             Button("Pin to Next Free Slot") {
                 notesManager.pinClipboardItemToNextFreeSlot(id: item.id)

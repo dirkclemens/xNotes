@@ -19,6 +19,7 @@ xNotes is a lightweight macOS menu bar notes app that keeps notes in colour-code
 - Clipboard item transformations (case, JSON, URL, Base64, line tools, etc.), grouped in submenus
 - Extensible with your own transformations as JavaScript plugins — no rebuild needed
 - Filter field in the clipboard-only panel
+- Add a clipboard entry to Apple Reminders or Apple Notes (right-click; macOS asks for permission the first time)
 - Text expansion rules and quick inserts
 - Search across tab titles, note content and clipboard history
 - Export notes to text and backup export/import (JSON) in Settings, file names dated YYYYMMDD
